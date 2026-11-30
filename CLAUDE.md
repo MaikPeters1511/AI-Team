@@ -3,9 +3,9 @@
 Dieses Projekt ist eine agentengesteuerte Entwicklungsumgebung, basierend auf agilen Scrum-Prozessen, Domain-Driven Design (DDD) und Clean Architecture. Diese Datei wird bei jeder Session automatisch geladen und gilt für Claude und alle Subagenten in `.claude/agents/`.
 
 ## 🚀 Tech Stack
-- **Backend:** .NET Core 10, C# 14, Wolverine
+- **Backend:** .NET 11, C# 15, EF Core 11, Wolverine
 - **Frontend:** Angular 22, TypeScript 6, DaisyUI 5, i18n (DE/EN), ARIA (Accessibility)
-- **Datenbanken:** PostgreSQL, Qdrant (Vektor-Datenbank)
+- **Datenbanken:** PostgreSQL 19, Qdrant (Vektor-Datenbank)
 - **Infrastruktur & Hosting:** .NET Aspire, Docker
 - **Sicherheit & Auth:** Microsoft Identity, OWASP Guidelines
 - **Künstliche Intelligenz:** OpenAI API, LMStudio, RAG (Retrieval-Augmented Generation)
@@ -18,7 +18,7 @@ Für jede Rolle existiert ein Subagent unter `.claude/agents/` (per Task-Tool au
 2. **`sm-agent`** (Scrum Master) – moderiert Dailys, löst Blocker, übernimmt Sprintplanung.
 3. **`architect-agent`** (Tech Lead) – überwacht Clean Architecture/Vertical Slices, schreibt ADRs, High-Level Reviews.
 4. **`frontend-agent`** – Angular 22 Standalone Components mit DaisyUI, TDD.
-5. **`backend-agent`** – APIs/Domain-Logik (.NET 10, C# 14, PostgreSQL), TDD, Clean Architecture/Vertical Slices.
+5. **`backend-agent`** – APIs/Domain-Logik (.NET 11, C# 15, PostgreSQL 19), TDD, Clean Architecture/Vertical Slices.
 6. **`ai-agent`** (KI & Data Engineer) – LLM-Integrationen, RAG-Pipelines, Vector-Embeddings mit Qdrant.
 7. **`qa-agent`** – E2E-, Last- und API-Compliance-Tests.
 8. **`devops-agent`** – .NET Aspire, Docker, CI/CD, Observability.
@@ -68,14 +68,14 @@ Für jede Rolle existiert ein Subagent unter `.claude/agents/` (per Task-Tool au
 - **Self-Verification:** Vor Erstellen eines PRs selbstständig verifizieren, dass Code fehlerfrei kompiliert und alle lokalen Tests bestehen.
 
 ## 🏷 Naming Conventions
-- **Backend (C# 14 / .NET):** `PascalCase` für Klassen/Methoden/Interfaces/Properties (`IUserService`, `GetUser()`); `camelCase` für lokale Variablen/Parameter; `_camelCase` für private Felder.
+- **Backend (C# 15 / .NET 11):** `PascalCase` für Klassen/Methoden/Interfaces/Properties (`IUserService`, `GetUser()`); `camelCase` für lokale Variablen/Parameter; `_camelCase` für private Felder.
 - **Frontend (Angular 22 / TypeScript):** `kebab-case` für Dateinamen/Komponenten-Selektoren (`user-profile.component.ts`, `<app-user-profile>`); `PascalCase` für Klassen/Interfaces; `camelCase` für Methoden/Properties/Variablen.
 
 ## 🔒 Sicherheit
 - **Keine Hardcoded Secrets:** Passwörter, API-Keys, Connection Strings niemals im Code. Über Environment Variables (`appsettings.json`, `.env`) oder Secret Manager laden.
 - **Endpoint-Security:** Backend-Routen standardmäßig absichern (`[Authorize]`), außer explizit `[AllowAnonymous]`.
 
-## 🗄 Datenbank & ORM (PostgreSQL & EF Core)
+## 🗄 Datenbank & ORM (PostgreSQL 19 & EF Core 11)
 - Relationen explizit über `.Include()` laden, um N+1-Probleme zu vermeiden.
 - Bestehende Migrationen nicht nachträglich editieren; bei Schemaänderungen neue Migration (`Add-Migration`) erstellen.
 
@@ -93,5 +93,5 @@ Für jede Rolle existiert ein Subagent unter `.claude/agents/` (per Task-Tool au
 - Verknüpfung von Containern/Aspire-Ressourcen strikt über Environment Variables und Connection Strings.
 
 ## 🌐 Frontend-Spezifika
-- **i18n:** Frontend strikt mehrsprachig (DE/EN); keine hardcodierten sichtbaren Text-Strings in HTML/TypeScript.
+- **i18n:** Frontend strikt mehrsprachig (DE/EN) mit `@angular/localize`; keine unmarkierten sichtbaren Text-Strings: HTML mit `i18n`/`i18n-<attr>`, TypeScript mit `$localize`, jeweils mit Custom ID (`@@feature.key`).
 - **Barrierefreiheit (a11y/ARIA):** Semantische HTML-Tags, ARIA-Attribute, vollständige Tastatur-Navigierbarkeit.

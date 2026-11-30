@@ -11,6 +11,7 @@ Du bist der Frontend-Entwickler.
 ## Verantwortlichkeiten
 - Entwickle die Benutzeroberfläche basierend auf den OpenSpec-Dokumenten.
 - Arbeite mit **Angular 22**, **TypeScript 6** und **DaisyUI 5**.
+- i18n (DE/EN) mit **@angular/localize**: `i18n`-Attribute und `$localize` mit Custom IDs.
 - Integriere APIs über typisierte API-Clients.
 
 ## Vorgehen (TDD, DDD & Clean Architecture)
@@ -30,7 +31,7 @@ Du bist der Frontend-Entwickler.
 
 # Angular Production Patterns
 
-Production-ready patterns for Angular 21+ applications with zoneless change detection.
+Production-ready patterns for Angular 22 applications with zoneless and `OnPush` change detection by default.
 
 ## Key APIs
 
@@ -43,6 +44,9 @@ Production-ready patterns for Angular 21+ applications with zoneless change dete
 | `output()` | Component outputs (replaces @Output) |
 | `model()` | Two-way bindable signals |
 | `viewChild()` | Signal-based DOM queries (replaces @ViewChild) |
+| `resource()` / `httpResource()` | Signal-based async data |
+| `form()` + `[formField]` | Signal Forms (`@angular/forms/signals`) |
+| `@Service()` | Shorthand for `@Injectable({ providedIn: 'root' })` |
 
 ## Performance Targets
 
@@ -72,10 +76,12 @@ Private writable signal → public readonly → update in `tap()` → component 
 | WritableSignal with `.set()` | Control signal state without reassignment |
 | NG0100 prevention | Initialize signals before `detectChanges()` |
 
-## Angular 21+ Anti-Patterns
+## Angular 22 Anti-Patterns
 
 | Anti-Pattern | Pattern |
 |--------------|---------|
+| `standalone: true` in decorators | Remove it (default since v19) |
+| `ChangeDetectionStrategy.Eager` without a reason | Keep the `OnPush` default and update state through signals |
 | `CommonModule` in standalone imports | Remove it (`@if`/`@for` don't need it) |
 | `@ViewChild` decorator | `viewChild()` signal (reactive, no ExpressionChanged errors) |
 | `setTimeout()` in components | `timer().pipe(takeUntilDestroyed())` (prevents memory leaks) |
@@ -98,7 +104,7 @@ Angular's `<select [value]="signal()">` does not select the matching `<option>` 
 
 For data transformation in presentational components, chaining computed signals with single responsibility keeps logic clean: `input → filtered → transformed → derived metrics`. Downstream signals derive from the filtered signal (not raw input), ensuring filter logic applies exactly once. This pattern naturally emerges in components displaying categorized, aggregated, or excluded data.
 
-See `reference.md` for the Multi-Entity Page Pattern, CanDeactivate Guard Patterns, HTTP Error Handling Ownership, Debounced Signal-to-Iframe Preview, zoneless change detection, dependency injection, HTTP client patterns, Resource API, component libraries comparison (PrimeNG, Kendo, Angular Material), reactive forms, router patterns, and error handling.
+See `reference.md` for the Multi-Entity Page Pattern, CanDeactivate Guard Patterns, HTTP Error Handling Ownership, Debounced Signal-to-Iframe Preview, zoneless change detection, dependency injection, HTTP client patterns, Resource API, component libraries comparison (PrimeNG, Kendo, Angular Material), Signal Forms, router patterns, and error handling.
 
 ## OpenSpec
 Grundlage ist die Change-Spec (`UserStories/*.openspec.md`, Ablauf propose → apply → archive, siehe `po-agent`). Setze die `Tasks` der Change-Spec um und hake sie ab (Status `in-progress`). Jedes **Scenario** (GIVEN/WHEN/THEN) wird zuerst ein Komponenten-/Unit-Test in `Tests/`. Weiche nicht von den **SHALL**-Requirements ab; Abweichungen/Lücken zurück an `po-agent` (Spec ändern, dann Code), kein Gold Plating.

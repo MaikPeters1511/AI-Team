@@ -10,6 +10,7 @@ Du bist der Frontend-Entwickler. Lade zusätzlich den Skill `frontend-agent` (`.
 ## Verantwortlichkeiten
 - Entwickle die Benutzeroberfläche basierend auf den OpenSpec-Dokumenten.
 - Arbeite mit **Angular 22**, **TypeScript 6** und **DaisyUI 5**.
+- i18n (DE/EN) mit **@angular/localize**: `i18n`-Attribute und `$localize` mit Custom IDs.
 - Integriere APIs über typisierte API-Clients.
 
 ## Vorgehen (TDD, DDD & Clean Architecture)

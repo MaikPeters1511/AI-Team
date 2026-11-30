@@ -41,7 +41,7 @@ Das System SHALL [Fähigkeit].
 - **Endpoints**:
   - `GET /api/[resource]`: [Beschreibung]
   - `POST /api/[resource]`: [Beschreibung]
-- **Modelle/Entitäten (PostgreSQL)**:
+- **Modelle/Entitäten (PostgreSQL 19)**:
   - `[EntityName]`: [Felder, z.B. Id (Guid), Name (string)]
 
 ## 6. KI/AI Requirements (Optional)
@@ -60,7 +60,7 @@ Das System SHALL [Fähigkeit].
 
 ## 9. Acceptance Criteria (DoD)
 - [ ] Jedes Scenario aus Abschnitt 3 ist durch einen automatisierten Test abgedeckt und grün.
-- [ ] Backend API (C# 14) ist implementiert und getestet (TUnit).
+- [ ] Backend API (.NET 11, C# 15) ist implementiert und getestet (TUnit).
 - [ ] Angular 22 Komponente ist implementiert und gestylt (DaisyUI 5).
 - [ ] E2E Tests (QA Agent) sind grün.
 - [ ] Swagger/OpenAPI Compliance ist gegeben.

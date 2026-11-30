@@ -1,14 +1,14 @@
 # Angular Reference
 
-Detailed patterns and component library guidance for Angular 21+.
+Detailed patterns and component library guidance for Angular 22.
 
-## Zoneless Change Detection (Default in v21)
+## Zoneless Change Detection (Default since v21)
 
 ```typescript
 // No Zone.js needed - signals trigger updates automatically
 bootstrapApplication(AppComponent, {
   providers: [
-    // Zoneless is default in Angular 21+
+    // Zoneless is the default since Angular 21
     // Only add this if you need Zone.js for legacy code:
     // provideZoneChangeDetection()
   ]
@@ -22,24 +22,29 @@ bootstrapApplication(AppComponent, {
 - Better debugging (no Zone.js stack traces)
 - Signals automatically schedule updates
 
+## Change Detection
+
+`OnPush` is the default since Angular 22, so do not set it explicitly. `ChangeDetectionStrategy.Eager` is the opt-out for legacy components.
+
 ## Dependency Injection
 
 ```typescript
-// Modern inject() function (preferred)
-@Component({...})
+// @Service() = shorthand for @Injectable({ providedIn: 'root' }) (v22)
+// Dependencies via inject() (preferred)
+@Service()
 export class UserService {
   private http = inject(HttpClient);
   private router = inject(Router);
 }
 
-// Constructor injection (still valid)
+// Constructor injection (still valid with @Injectable)
 constructor(private http: HttpClient) {}
 ```
 
 ## HTTP Client Patterns
 
 ```typescript
-// Functional interceptors (Angular 21+)
+// Functional interceptors (recommended)
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = inject(AuthService).getToken();
 
@@ -53,6 +58,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 };
 
 // Registration
+// HttpClient is injectable by default since v21 (fetch backend);
+// provideHttpClient() is only needed to configure features such as interceptors.
 provideHttpClient(
   withInterceptors([authInterceptor, loggingInterceptor])
 )
@@ -69,9 +76,10 @@ export class UsersComponent {
   searchQuery = signal('');
 
   usersResource = resource({
-    request: () => ({ query: this.searchQuery() }),
-    loader: async ({ request }) => {
-      return this.usersService.search(request.query);
+    params: () => ({ query: this.searchQuery() }),
+    loader: async ({ params, abortSignal }) => {
+      // search() returns a Promise and forwards abortSignal
+      return this.usersService.search(params.query, abortSignal);
     }
   });
 
@@ -101,7 +109,6 @@ import { ChartModule } from 'primeng/chart';
 import { ButtonModule } from 'primeng/button';
 
 @Component({
-  standalone: true,
   imports: [TableModule, ChartModule, ButtonModule],
   template: `
     <p-table [value]="data()" [paginator]="true" [rows]="10">
@@ -126,7 +133,6 @@ import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
-  standalone: true,
   imports: [MatTableModule, MatButtonModule],
   template: `
     <table mat-table [dataSource]="data()">
@@ -141,35 +147,53 @@ import { MatButtonModule } from '@angular/material/button';
 })
 ```
 
-## Reactive Forms with Signals
+## Signal Forms (stable since v22)
+
+Use Signal Forms for new forms. i18n uses `@angular/localize`: mark template text with `i18n` (attributes with `i18n-<attr>`) and TypeScript text with `$localize`, always with a custom ID (`@@feature.key`). Setup: `ng add @angular/localize`.
 
 ```typescript
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { signal } from '@angular/core';
+import { form, FormField, required, email, minLength } from '@angular/forms/signals';
 
 @Component({
-  standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [FormField],
   template: `
-    <form [formGroup]="form" (ngSubmit)="onSubmit()">
-      <input formControlName="email" />
-      @if (form.controls.email.errors?.['required']) {
-        <span class="error">Email is required</span>
+    <form (submit)="onSubmit($event)" novalidate>
+      <label for="email" i18n="@@login.email">E-Mail</label>
+      <input id="email" type="email" [formField]="loginForm.email" />
+      @if (loginForm.email().touched() && loginForm.email().invalid()) {
+        @for (error of loginForm.email().errors(); track error) {
+          <span class="error" role="alert">{{ error.message }}</span>
+        }
       }
-      <button type="submit" [disabled]="form.invalid">Submit</button>
+
+      <label for="password" i18n="@@login.password">Passwort</label>
+      <input id="password" type="password" [formField]="loginForm.password" />
+
+      <button type="submit" [disabled]="loginForm().invalid()" i18n="@@login.submit">
+        Anmelden
+      </button>
     </form>
   `
 })
 export class LoginComponent {
-  private fb = inject(FormBuilder);
+  private model = signal({ email: '', password: '' });
 
-  form = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]]
+  loginForm = form(this.model, (path) => {
+    const requiredMessage = $localize`:@@errors.required:Pflichtfeld`;
+    required(path.email, { message: requiredMessage });
+    email(path.email, { message: $localize`:@@errors.email:Ungültige E-Mail-Adresse` });
+    required(path.password, { message: requiredMessage });
+    minLength(path.password, 8, {
+      message: $localize`:@@errors.minLength:Mindestens 8 Zeichen`,
+    });
   });
 
-  onSubmit() {
-    if (this.form.valid) {
-      console.log(this.form.value);
+  onSubmit(event: Event) {
+    event.preventDefault();
+    if (this.loginForm().valid()) {
+      const credentials = this.model();
+      // pass credentials to the use case
     }
   }
 }
@@ -178,18 +202,6 @@ export class LoginComponent {
 ## Router Patterns
 
 ```typescript
-// Route configuration
-export const routes: Routes = [
-  { path: '', component: HomeComponent },
-  {
-    path: 'dashboard',
-    loadComponent: () => import('./dashboard/dashboard.component')
-      .then(m => m.DashboardComponent),
-    canActivate: [authGuard]
-  },
-  { path: '**', component: NotFoundComponent }
-];
-
 // Functional guard
 export const authGuard: CanActivateFn = (route, state) => {
   const auth = inject(AuthService);
@@ -203,6 +215,18 @@ export const authGuard: CanActivateFn = (route, state) => {
     queryParams: { returnUrl: state.url }
   });
 };
+
+// Route configuration
+export const routes: Routes = [
+  { path: '', component: HomeComponent },
+  {
+    path: 'dashboard',
+    loadComponent: () => import('./dashboard/dashboard.component')
+      .then(m => m.DashboardComponent),
+    canActivate: [authGuard]
+  },
+  { path: '**', component: NotFoundComponent }
+];
 ```
 
 ## Error Handling

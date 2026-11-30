@@ -1,11 +1,9 @@
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { [EntityName] } from '../domain/[entity-name].model';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class [Name]ApiService {
   private http = inject(HttpClient);
   private readonly baseUrl = '/api/[resource]';

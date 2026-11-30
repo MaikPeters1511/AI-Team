@@ -24,15 +24,16 @@ ARIA/Accessibility, TDD).
   Race Conditions mit veralteten Ergebnissen)?
 
 ## Change Detection & Performance
-- `OnPush` möglich, aber nicht gesetzt, obwohl die Component reine
-  Input-Props ohne mutierten State hat?
+- `OnPush` ist seit Angular 22 Standard: Wird ohne Begründung auf
+  `ChangeDetectionStrategy.Eager` zurückgestellt? Wird State mutiert statt
+  per Signal aktualisiert, sodass die View unter `OnPush` veraltet bleibt?
 - Teure Berechnungen direkt im Template (Methodenaufruf statt `computed()`/
   Pipe mit Memoization) – re-evaluiert bei jedem Change-Detection-Zyklus?
 
 ## i18n
-- Sichtbare Strings hardcodiert in Template/TS statt über i18n-Mechanismus
-  (`CLAUDE.md`: strikt mehrsprachig DE/EN, keine hardcodierten sichtbaren
-  Texte)? Betrifft auch Fehlermeldungen, Placeholder, ARIA-Labels.
+- Sichtbare Strings in Template/TS ohne `@angular/localize`-Markierung
+  (`i18n`/`i18n-<attr>` bzw. `$localize`) oder ohne Custom ID (`@@...`)?
+  (`CLAUDE.md`: strikt mehrsprachig DE/EN.) Betrifft auch Fehlermeldungen, Placeholder, ARIA-Labels.
 
 ## Barrierefreiheit (a11y/ARIA)
 - Interaktive Elemente über native Tags (`<button>`, `<a>`) statt `<div

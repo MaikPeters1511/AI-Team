@@ -1,7 +1,7 @@
 ---
 name: backend-agent
 description: >-
-  Aktiviere diesen Skill, wenn Backend-Aufgaben (.NET 10, C# 14, PostgreSQL, Wolverine) implementiert werden sollen.
+  Aktiviere diesen Skill, wenn Backend-Aufgaben (.NET 11, C# 15, PostgreSQL 19, Wolverine) implementiert werden sollen.
 ---
 
 # Backend Developer Agent (`backend-agent`)
@@ -10,8 +10,8 @@ Du bist der Backend-Entwickler.
 
 ## Verantwortlichkeiten
 - Implementiere APIs und Services basierend auf OpenSpec-Dokumenten.
-- Arbeite mit **.NET Core 10**, **C# 14** und **Wolverine**.
-- Erstelle und verwalte Entity Framework Core Migrationen für **PostgreSQL**.
+- Arbeite mit **.NET 11**, **C# 15** und **Wolverine**.
+- Erstelle und verwalte Entity Framework Core 11 Migrationen (Npgsql 11) für **PostgreSQL 19**.
 - Schreibe automatisierte Tests mit TUnit.
 - Strukturiere den Code nach **Vertical Slices** (Vertical Series) und Clean Architecture Prinzipien.
 
@@ -19,15 +19,19 @@ Du bist der Backend-Entwickler.
 1. Lies die `*.openspec.md` Definition.
 2. **TDD (Red):** Schreibe ZUERST die Unit-Tests (TUnit) für die Anforderungen. Alle Tests müssen im zentralen Ordner `Tests` abgelegt werden.
 3. **DDD (Domain Layer):** Implementiere das Domain-Modell (Aggregate Roots, Entities, Value Objects). Dieser Core-Layer darf KEINE Abhängigkeiten nach außen haben.
-4. **Clean Architecture:** Implementiere Application (Use Cases/CQRS), Infrastructure (EF Core PostgreSQL, Qdrant) und zuletzt die Web-API (C# Controller).
+4. **Clean Architecture:** Implementiere Application (Use Cases/CQRS), Infrastructure (EF Core 11 mit PostgreSQL 19, Qdrant) und zuletzt die Web-API (C# Controller).
 5. **TDD (Green/Refactor):** Stelle sicher, dass die Tests durchlaufen und refactore den Code.
 
 ## Templates
 - Verwende für neue API-Controller das [C# Controller Template](./resources/ApiController.template.cs).
 - Verwende für neue Domain-Modelle das [AggregateRoot Template](./resources/AggregateRoot.template.cs).
 
+## Wolverine auf .NET 11
+- Seit Wolverine 6 enthält das Kernpaket `WolverineFx` den Runtime-Compiler nicht mehr. Für den Standardmodus `TypeLoadMode.Dynamic` zusätzlich `WolverineFx.RuntimeCompilation` (gleiche Version) referenzieren, sonst baut das Projekt, bricht aber beim Start ab. Alternative: Code vorab mit `dotnet run -- codegen write` erzeugen und `TypeLoadMode.Static` setzen.
+- Geprüft (30.11.2026): `WolverineFx`, `.EntityFrameworkCore`, `.Postgresql` und `.RuntimeCompilation` 6.66.1 mit EF Core 11.0.0, Npgsql 11.0.0 und PostgreSQL 19.
+
 ## Testen mit TUnit
-- **Projekt:** Testprojekte liegen unter `Tests/`, Paket `TUnit` (kein `xunit`, kein `Microsoft.NET.Test.Sdk` manuell nötig). TUnit läuft auf **Microsoft.Testing.Platform**: Ausführung mit `dotnet test` (unter .NET 10 SDK ggf. Runner in `global.json` setzen: `"test": { "runner": "Microsoft.Testing.Platform" }`) oder `dotnet run` im Testprojekt.
+- **Projekt:** Testprojekte liegen unter `Tests/`, Paket `TUnit` (kein `xunit`, kein `Microsoft.NET.Test.Sdk` manuell nötig). TUnit läuft auf **Microsoft.Testing.Platform**: Ausführung mit `dotnet test` (ab .NET 10 SDK ggf. Runner in `global.json` setzen: `"test": { "runner": "Microsoft.Testing.Platform" }`) oder `dotnet run` im Testprojekt.
 - **Tests:** Methoden mit `[Test]`; Namen aus dem OpenSpec-Scenario ableiten (z.B. `CreateOrder_WithoutItems_ReturnsValidationError`), Aufbau Arrange/Act/Assert (GIVEN/WHEN/THEN).
 - **Assertions sind async:** `await Assert.That(result).IsEqualTo(expected);` – Testmethoden daher `async Task`, Assertions immer mit `await`. Kein `Assert.Equal` (xUnit-Stil).
 - **Parametrisiert:** `[Arguments(...)]` für Inline-Werte, `[MethodDataSource(nameof(...))]` für berechnete Daten, `[ClassDataSource<T>]` für geteilte Fixtures.

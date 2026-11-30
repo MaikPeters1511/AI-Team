@@ -1,7 +1,7 @@
-# .NET / C# 14 Review-Checkliste
+# .NET 11 / C# 15 Review-Checkliste
 
-Bezug: `CLAUDE.md` (.NET Core 10, C# 14, Wolverine, Clean Architecture,
-Vertical Slices, DDD, TDD, PostgreSQL/EF Core).
+Bezug: `CLAUDE.md` (.NET 11, C# 15, Wolverine, Clean Architecture,
+Vertical Slices, DDD, TDD, PostgreSQL 19/EF Core 11).
 
 ## Architektur & Schichtentrennung
 - **Domain Layer** frei von Infrastruktur-Abhängigkeiten? Kein `using
@@ -31,7 +31,7 @@ Vertical Slices, DDD, TDD, PostgreSQL/EF Core).
   async Call (Deadlock-Potenzial, insb. in Bibliothekscode)?
 - `CancellationToken` bei I/O-Aufrufen durchgereicht oder verschluckt?
 
-## EF Core / PostgreSQL
+## EF Core 11 / PostgreSQL 19
 - N+1-Problem: Navigation Properties in einer Schleife nachgeladen statt
   vorab per `.Include()`? (Explizit in `CLAUDE.md` gefordert.)
 - Migration nachträglich editiert statt neuer `Add-Migration`? (Prüfbar,
